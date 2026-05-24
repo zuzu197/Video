@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video Private</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #111827, #1e3a8a);
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .box {
+      width: 90%;
+      max-width: 600px;
+      background: rgba(255,255,255,0.12);
+      padding: 25px;
+      border-radius: 18px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      text-align: center;
+    }
+
+    input, button {
+      width: 90%;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 10px;
+      border: none;
+      font-size: 16px;
+    }
+
+    button {
+      background: #38bdf8;
+      color: #00111f;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #0ea5e9;
+    }
+
+    video {
+      width: 100%;
+      border-radius: 14px;
+      margin-top: 15px;
+      display: none;
+    }
+
+    #videoArea {
+      display: none;
+    }
+
+    .warning {
+      font-size: 13px;
+      color: #facc15;
+      margin-top: 10px;
+    }
+
+    .blur {
+      filter: blur(25px);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body oncontextmenu="return false">
+
+  <div class="box" id="mainBox">
+    <h2>🔐 Akses Video Private</h2>
+
+    <div id="loginArea">
+      <p><b>Teka-teki:</b></p>
+      <p>Aku selalu datang, tapi tidak pernah tiba. Apakah aku?</p>
+
+      <input type="text" id="answer" placeholder="Jawaban teka-teki">
+      <input type="password" id="password" placeholder="Masukkan password">
+      <button onclick="checkAccess()">Buka Video</button>
+
+      <p class="warning">
+        Password berubah setiap 1 jam.
+      </p>
+
+      <p id="message"></p>
+    </div>
+
+    <div id="videoArea">
+      <h3>Video Berhasil Dibuka</h3>
+
+      <video id="myVideo" controls controlsList="nodownload noplaybackrate">
+        <source src="spreadsheet.mp4.mp4" type="video/mp4">
+        Browser kamu tidak mendukung video.
+      </video>
+
+      <p class="warning">
+        Dilarang merekam layar atau menyebarkan video ini.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    function generatePassword() {
+      const now = new Date();
+      const hour = now.getHours();
+
+      // Password berubah tiap jam
+      // Format: video + jam sekarang
+      // Contoh jam 14: password = video14
+      return "video" + hour;
+    }
+
+    function checkAccess() {
+      const answer = document.getElementById("answer").value.toLowerCase().trim();
+      const password = document.getElementById("password").value.trim();
+      const correctPassword = generatePassword();
+      const message = document.getElementById("message");
+
+      if (answer === "besok" && password === correctPassword) {
+        document.getElementById("loginArea").style.display = "none";
+        document.getElementById("videoArea").style.display = "block";
+        document.getElementById("myVideo").style.display = "block";
+      } else {
+        message.innerHTML = "❌ Jawaban teka-teki atau password salah.";
+        message.style.color = "#f87171";
+      }
+    }
+
+    // Proteksi dasar
+    document.addEventListener("keydown", function(e) {
+      if (
+        e.key === "PrintScreen" ||
+        (e.ctrlKey && e.shiftKey && e.key === "I") ||
+        (e.ctrlKey && e.key === "u") ||
+        (e.ctrlKey && e.key === "s")
+      ) {
+        e.preventDefault();
+        alert("Aksi ini diblokir.");
+      }
+    });
+
+    // Blur saat tab tidak aktif
+    document.addEventListener("visibilitychange", function() {
+      const box = document.getElementById("mainBox");
+      if (document.hidden) {
+        box.classList.add("blur");
+      } else {
+        box.classList.remove("blur");
+      }
+    });
+
+    // Deteksi resize mencurigakan
+    window.addEventListener("resize", function() {
+      console.log("Ukuran layar berubah.");
+    });
+  </script>
+
+</body>
+</html>
